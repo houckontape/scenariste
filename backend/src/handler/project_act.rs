@@ -1,3 +1,6 @@
+use crate::models::auth::Claims;
+use crate::models::project_act::{CreateProjectActInput, UpdateProjectActInput};
+use crate::service::project_act_service::{ProjectActService, ProjectActServiceError};
 use axum::{
     extract::{Path, State},
     http::StatusCode,
@@ -6,9 +9,6 @@ use axum::{
 };
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::auth::Claims;
-use crate::models::project_act::{CreateProjectActInput, UpdateProjectActInput};
-use crate::service::project_act_service::{ProjectActService, ProjectActServiceError};
 
 pub async fn list_acts(
     State(pool): State<PgPool>,
@@ -70,6 +70,9 @@ fn handle_service_error(err: ProjectActServiceError) -> (StatusCode, String) {
     match err {
         ProjectActServiceError::NotFound => (StatusCode::NOT_FOUND, "Acte non trouvé".to_string()),
         ProjectActServiceError::Unauthorized => (StatusCode::FORBIDDEN, "Accès refusé".to_string()),
-        ProjectActServiceError::DatabaseError(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Erreur serveur : {}", e)),
+        ProjectActServiceError::DatabaseError(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Erreur serveur : {}", e),
+        ),
     }
 }

@@ -7,7 +7,7 @@ import { AuthStore } from '../../../feature/auth/store/auth.store';
   standalone: true,
   imports: [RouterLink],
   templateUrl: './top-bar.component.html',
-  styleUrl: './top-bar.component.scss'
+  styleUrl: './top-bar.component.css'
 })
 export class TopBarComponent {
   protected readonly authStore = inject(AuthStore);

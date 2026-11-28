@@ -1,7 +1,7 @@
+use crate::models::project::MemberRole;
+use crate::models::project_member::ProjectMemberDetails;
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::project::MemberRole;
-use crate::models::project_member::{ProjectMemberDetails};
 
 pub struct ProjectMemberRepository;
 

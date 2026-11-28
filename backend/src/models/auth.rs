@@ -1,6 +1,6 @@
+use crate::models::user::UserRole;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use crate::models::user::UserRole;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Claims {

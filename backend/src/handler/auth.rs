@@ -1,14 +1,14 @@
+use crate::models::auth::{AuthResponse, Claims, LoginInput};
+use crate::models::user::{Profile, RegisterInput, UpdateProfileInput, UserRole, UserWithProfile};
+use crate::service::auth_service::{AuthService, AuthServiceError};
 use axum::{
-    extract::{State, FromRequestParts},
-    http::{StatusCode, request::Parts, header::{AUTHORIZATION}},
+    extract::{FromRequestParts, State},
+    http::{header::AUTHORIZATION, request::Parts, StatusCode},
     response::IntoResponse,
     Json,
 };
-use sqlx::PgPool;
 use jsonwebtoken::{decode, DecodingKey, Validation};
-use crate::models::auth::{Claims, AuthResponse, LoginInput};
-use crate::models::user::{RegisterInput, UserWithProfile, Profile, UpdateProfileInput, UserRole};
-use crate::service::auth_service::{AuthService, AuthServiceError};
+use sqlx::PgPool;
 
 // Extracteur JWT : FromRequestParts permet d'injecter Claims dans n'importe quel handler protégé
 #[axum::async_trait]
@@ -20,25 +20,39 @@ where
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
         // 1. Extraire le header Authorization
-        let auth_header = parts.headers
+        let auth_header = parts
+            .headers
             .get(AUTHORIZATION)
             .and_then(|h| h.to_str().ok())
             .ok_or((StatusCode::UNAUTHORIZED, "Token manquant".to_string()))?;
 
         if !auth_header.starts_with("Bearer ") {
-            return Err((StatusCode::UNAUTHORIZED, "Format de token invalide".to_string()));
+            return Err((
+                StatusCode::UNAUTHORIZED,
+                "Format de token invalide".to_string(),
+            ));
         }
 
         let token = &auth_header[7..];
 
         // 2. Décoder et valider le JWT
-        let secret = std::env::var("JWT_SECRET").map_err(|_| (StatusCode::INTERNAL_SERVER_ERROR, "JWT_SECRET non configuré".to_string()))?;
+        let secret = std::env::var("JWT_SECRET").map_err(|_| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "JWT_SECRET non configuré".to_string(),
+            )
+        })?;
         let token_data = decode::<Claims>(
             token,
             &DecodingKey::from_secret(secret.as_bytes()),
             &Validation::default(),
         )
-        .map_err(|_| (StatusCode::UNAUTHORIZED, "Token invalide ou expiré".to_string()))?;
+        .map_err(|_| {
+            (
+                StatusCode::UNAUTHORIZED,
+                "Token invalide ou expiré".to_string(),
+            )
+        })?;
 
         Ok(token_data.claims)
     }
@@ -51,42 +65,66 @@ pub async fn login(
     match AuthService::login(&pool, &payload.email, &payload.password).await {
         Ok(auth_response) => Ok(Json(auth_response)),
         Err(err) => match err {
-            AuthServiceError::InvalidCredentials =>
-                Err((StatusCode::UNAUTHORIZED, "Email ou mot de passe incorrect".to_string())),
-            AuthServiceError::DatabaseError(e) =>
-                Err((StatusCode::INTERNAL_SERVER_ERROR, format!("Erreur serveur : {}", e))),
-            _ => Err((StatusCode::INTERNAL_SERVER_ERROR, "Erreur interne".to_string())),
-        }
+            AuthServiceError::InvalidCredentials => Err((
+                StatusCode::UNAUTHORIZED,
+                "Email ou mot de passe incorrect".to_string(),
+            )),
+            AuthServiceError::DatabaseError(e) => Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("Erreur serveur : {}", e),
+            )),
+            _ => Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Erreur interne".to_string(),
+            )),
+        },
     }
 }
 
 pub async fn protected_route(claims: Claims) -> impl IntoResponse {
-    (StatusCode::OK, format!("Succès ! Bienvenue utilisateur {}, votre rôle est {:?}", claims.sub, claims.role))
+    (
+        StatusCode::OK,
+        format!(
+            "Succès ! Bienvenue utilisateur {}, votre rôle est {:?}",
+            claims.sub, claims.role
+        ),
+    )
 }
 
 pub async fn register(
     State(pool): State<PgPool>,
     Json(payload): Json<RegisterInput>,
 ) -> Result<impl IntoResponse, (StatusCode, String)> {
-
     match AuthService::register_user(&pool, &payload.email, &payload.password).await {
-        Ok(user_id) => {
-            Ok((StatusCode::CREATED, Json(serde_json::json!({
+        Ok(user_id) => Ok((
+            StatusCode::CREATED,
+            Json(serde_json::json!({
                 "message": "Utilisateur et profil créés avec succès !",
                 "user_id": user_id
-            }))))
-        },
+            })),
+        )),
         Err(err) => match err {
-            AuthServiceError::PasswordTooShort =>
-                Err((StatusCode::BAD_REQUEST, "Le mot de passe doit faire au moins 8 caractères.".to_string())),
-            AuthServiceError::EmailConflict =>
-                Err((StatusCode::CONFLICT, "Cet email est déjà utilisé.".to_string())),
-            AuthServiceError::EntropyError =>
-                Err((StatusCode::INTERNAL_SERVER_ERROR, "Erreur de sécurité interne (Chiffrement)".to_string())),
-            AuthServiceError::DatabaseError(e) =>
-                Err((StatusCode::INTERNAL_SERVER_ERROR, format!("Erreur serveur interne : {}", e))),
-            _ => Err((StatusCode::INTERNAL_SERVER_ERROR, "Erreur interne".to_string())),
-        }
+            AuthServiceError::PasswordTooShort => Err((
+                StatusCode::BAD_REQUEST,
+                "Le mot de passe doit faire au moins 8 caractères.".to_string(),
+            )),
+            AuthServiceError::EmailConflict => Err((
+                StatusCode::CONFLICT,
+                "Cet email est déjà utilisé.".to_string(),
+            )),
+            AuthServiceError::EntropyError => Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Erreur de sécurité interne (Chiffrement)".to_string(),
+            )),
+            AuthServiceError::DatabaseError(e) => Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("Erreur serveur interne : {}", e),
+            )),
+            _ => Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Erreur interne".to_string(),
+            )),
+        },
     }
 }
 
@@ -111,7 +149,9 @@ pub async fn get_current_user(
     .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     if let Some(row) = user_row {
-        let profile = if let (Some(id), Some(created_at), Some(updated_at)) = (row.profile_id, row.p_created_at, row.p_updated_at) {
+        let profile = if let (Some(id), Some(created_at), Some(updated_at)) =
+            (row.profile_id, row.p_created_at, row.p_updated_at)
+        {
             Some(Profile {
                 id,
                 user_id: row.user_id,

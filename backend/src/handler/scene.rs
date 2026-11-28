@@ -1,3 +1,6 @@
+use crate::models::auth::Claims;
+use crate::models::scene::{CreateSceneInput, UpdateSceneInput};
+use crate::service::scene_service::{SceneService, SceneServiceError};
 use axum::{
     extract::{Path, State},
     http::StatusCode,
@@ -6,9 +9,6 @@ use axum::{
 };
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::auth::Claims;
-use crate::models::scene::{CreateSceneInput, UpdateSceneInput};
-use crate::service::scene_service::{SceneService, SceneServiceError};
 
 pub async fn list_scenes(
     State(pool): State<PgPool>,
@@ -70,6 +70,9 @@ fn handle_service_error(err: SceneServiceError) -> (StatusCode, String) {
     match err {
         SceneServiceError::NotFound => (StatusCode::NOT_FOUND, "Scène non trouvée".to_string()),
         SceneServiceError::Unauthorized => (StatusCode::FORBIDDEN, "Accès refusé".to_string()),
-        SceneServiceError::DatabaseError(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Erreur serveur : {}", e)),
+        SceneServiceError::DatabaseError(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Erreur serveur : {}", e),
+        ),
     }
 }

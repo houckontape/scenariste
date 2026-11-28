@@ -1,5 +1,5 @@
-use sqlx::{Pool, Postgres};
 use sqlx::postgres::PgPoolOptions;
+use sqlx::{Pool, Postgres};
 use std::time::Duration;
 
 // Nous définissons un "Type Alias" pour rendre notre code plus lisible

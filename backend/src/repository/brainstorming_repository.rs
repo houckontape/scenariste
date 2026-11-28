@@ -1,11 +1,17 @@
+use crate::models::brainstorming::{
+    BrainstormingNote, CreateBrainstormingNoteInput, UpdateBrainstormingNoteInput,
+};
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::brainstorming::{BrainstormingNote, CreateBrainstormingNoteInput, UpdateBrainstormingNoteInput};
 
 pub struct BrainstormingRepository;
 
 impl BrainstormingRepository {
-    pub async fn list_by_project(pool: &PgPool, project_id: Uuid, user_id: Uuid) -> Result<Vec<BrainstormingNote>, sqlx::Error> {
+    pub async fn list_by_project(
+        pool: &PgPool,
+        project_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Vec<BrainstormingNote>, sqlx::Error> {
         let notes = sqlx::query_as!(
             BrainstormingNote,
             r#"
@@ -25,7 +31,11 @@ impl BrainstormingRepository {
         Ok(notes)
     }
 
-    pub async fn find_by_id(pool: &PgPool, note_id: Uuid, user_id: Uuid) -> Result<Option<BrainstormingNote>, sqlx::Error> {
+    pub async fn find_by_id(
+        pool: &PgPool,
+        note_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Option<BrainstormingNote>, sqlx::Error> {
         let note = sqlx::query_as!(
             BrainstormingNote,
             r#"
@@ -44,7 +54,11 @@ impl BrainstormingRepository {
         Ok(note)
     }
 
-    pub async fn create(pool: &PgPool, author_id: Uuid, input: CreateBrainstormingNoteInput) -> Result<BrainstormingNote, sqlx::Error> {
+    pub async fn create(
+        pool: &PgPool,
+        author_id: Uuid,
+        input: CreateBrainstormingNoteInput,
+    ) -> Result<BrainstormingNote, sqlx::Error> {
         // Vérification de l'accès au projet (owner ou write)
         let has_access = sqlx::query!(
             r#"
@@ -80,7 +94,12 @@ impl BrainstormingRepository {
         Ok(note)
     }
 
-    pub async fn update(pool: &PgPool, note_id: Uuid, user_id: Uuid, input: UpdateBrainstormingNoteInput) -> Result<BrainstormingNote, sqlx::Error> {
+    pub async fn update(
+        pool: &PgPool,
+        note_id: Uuid,
+        user_id: Uuid,
+        input: UpdateBrainstormingNoteInput,
+    ) -> Result<BrainstormingNote, sqlx::Error> {
         let note = sqlx::query_as!(
             BrainstormingNote,
             r#"

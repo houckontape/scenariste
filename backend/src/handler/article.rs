@@ -1,13 +1,9 @@
 // backend/src/handler/article.rs
-use axum::{
-    extract::State,
-    http::StatusCode,
-    Json,
-};
-use sqlx::PgPool;
 use crate::models::article::{Article, CreateArticleInput};
 use crate::models::auth::Claims;
 use crate::models::user::UserRole;
+use axum::{extract::State, http::StatusCode, Json};
+use sqlx::PgPool;
 
 /// GET /api/articles
 /// Liste tous les articles (notes de brainstorming) par ordre chronologique décroissant.
@@ -24,7 +20,12 @@ pub async fn list_articles(
     )
     .fetch_all(&pool)
     .await
-    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Erreur BDD : {}", e)))?;
+    .map_err(|e| {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Erreur BDD : {}", e),
+        )
+    })?;
 
     Ok(Json(articles))
 }
@@ -60,7 +61,12 @@ pub async fn create_article(
     )
     .fetch_one(&pool)
     .await
-    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Erreur insertion BDD : {}", e)))?;
+    .map_err(|e| {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Erreur insertion BDD : {}", e),
+        )
+    })?;
 
     Ok((StatusCode::CREATED, Json(article)))
 }

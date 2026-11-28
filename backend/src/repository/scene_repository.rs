@@ -1,11 +1,17 @@
+use crate::models::scene::{
+    CreateSceneInput, Scene, SceneSetting, SceneTimeOfDay, UpdateSceneInput,
+};
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::scene::{Scene, CreateSceneInput, UpdateSceneInput, SceneSetting, SceneTimeOfDay};
 
 pub struct SceneRepository;
 
 impl SceneRepository {
-    pub async fn list_by_project(pool: &PgPool, project_id: Uuid, user_id: Uuid) -> Result<Vec<Scene>, sqlx::Error> {
+    pub async fn list_by_project(
+        pool: &PgPool,
+        project_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Vec<Scene>, sqlx::Error> {
         let scenes = sqlx::query_as!(
             Scene,
             r#"
@@ -29,7 +35,11 @@ impl SceneRepository {
         Ok(scenes)
     }
 
-    pub async fn find_by_id(pool: &PgPool, scene_id: Uuid, user_id: Uuid) -> Result<Option<Scene>, sqlx::Error> {
+    pub async fn find_by_id(
+        pool: &PgPool,
+        scene_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Option<Scene>, sqlx::Error> {
         let scene = sqlx::query_as!(
             Scene,
             r#"
@@ -52,7 +62,11 @@ impl SceneRepository {
         Ok(scene)
     }
 
-    pub async fn create(pool: &PgPool, user_id: Uuid, input: CreateSceneInput) -> Result<Scene, sqlx::Error> {
+    pub async fn create(
+        pool: &PgPool,
+        user_id: Uuid,
+        input: CreateSceneInput,
+    ) -> Result<Scene, sqlx::Error> {
         // On vérifie d'abord que l'utilisateur a le droit d'écrire dans le projet
         // (rôle owner ou write)
         let has_access = sqlx::query!(
@@ -98,7 +112,15 @@ impl SceneRepository {
         Ok(scene)
     }
 
-    pub async fn update(pool: &PgPool, scene_id: Uuid, user_id: Uuid, input: UpdateSceneInput) -> Result<Scene, sqlx::Error> {
+    pub async fn update(
+        pool: &PgPool,
+        scene_id: Uuid,
+        user_id: Uuid,
+        input: UpdateSceneInput,
+    ) -> Result<Scene, sqlx::Error> {
+        let update_note = input.note;
+        let update_shooting_technique_id = input.shooting_technique_id;
+
         let scene = sqlx::query_as!(
             Scene,
             r#"
@@ -110,12 +132,12 @@ impl SceneRepository {
                 location = COALESCE($4, location),
                 time_of_day = COALESCE($5, time_of_day),
                 content = COALESCE($6, content),
-                note = COALESCE($7, note),
-                shooting_technique_id = COALESCE($8, shooting_technique_id),
+                note = CASE WHEN $7 THEN $8 ELSE note END,
+                shooting_technique_id = CASE WHEN $9 THEN $10 ELSE shooting_technique_id END,
                 updated_at = NOW()
-            WHERE id = $9 AND project_id IN (
+            WHERE id = $11 AND project_id IN (
                 SELECT project_id FROM project_members 
-                WHERE user_id = $10 AND role IN ('owner', 'write')
+                WHERE user_id = $12 AND role IN ('owner', 'write')
             )
             RETURNING 
                 id, act_id, project_id, position, 
@@ -130,8 +152,10 @@ impl SceneRepository {
             input.location,
             input.time_of_day as Option<SceneTimeOfDay>,
             input.content,
-            input.note,
-            input.shooting_technique_id,
+            update_note.is_some(),
+            update_note.flatten(),
+            update_shooting_technique_id.is_some(),
+            update_shooting_technique_id.flatten(),
             scene_id,
             user_id
         )

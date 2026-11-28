@@ -1,3 +1,6 @@
+use crate::models::auth::Claims;
+use crate::models::brainstorming::{CreateBrainstormingNoteInput, UpdateBrainstormingNoteInput};
+use crate::service::brainstorming_service::{BrainstormingService, BrainstormingServiceError};
 use axum::{
     extract::{Path, State},
     http::StatusCode,
@@ -6,9 +9,6 @@ use axum::{
 };
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::auth::Claims;
-use crate::models::brainstorming::{CreateBrainstormingNoteInput, UpdateBrainstormingNoteInput};
-use crate::service::brainstorming_service::{BrainstormingService, BrainstormingServiceError};
 
 pub async fn list_notes(
     State(pool): State<PgPool>,
@@ -68,8 +68,15 @@ pub async fn delete_note(
 
 fn handle_service_error(err: BrainstormingServiceError) -> (StatusCode, String) {
     match err {
-        BrainstormingServiceError::NotFound => (StatusCode::NOT_FOUND, "Note non trouvée".to_string()),
-        BrainstormingServiceError::Unauthorized => (StatusCode::FORBIDDEN, "Accès refusé".to_string()),
-        BrainstormingServiceError::DatabaseError(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Erreur serveur : {}", e)),
+        BrainstormingServiceError::NotFound => {
+            (StatusCode::NOT_FOUND, "Note non trouvée".to_string())
+        }
+        BrainstormingServiceError::Unauthorized => {
+            (StatusCode::FORBIDDEN, "Accès refusé".to_string())
+        }
+        BrainstormingServiceError::DatabaseError(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Erreur serveur : {}", e),
+        ),
     }
 }

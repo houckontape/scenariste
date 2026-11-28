@@ -1,6 +1,6 @@
+use crate::models::project_act::{CreateProjectActInput, ProjectAct, UpdateProjectActInput};
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::project_act::{ProjectAct, CreateProjectActInput, UpdateProjectActInput};
 
 pub struct ProjectActRepository;
 
@@ -23,10 +23,7 @@ impl ProjectActRepository {
         .await
     }
 
-    pub async fn get_by_id(
-        pool: &PgPool,
-        id: Uuid,
-    ) -> Result<Option<ProjectAct>, sqlx::Error> {
+    pub async fn get_by_id(pool: &PgPool, id: Uuid) -> Result<Option<ProjectAct>, sqlx::Error> {
         sqlx::query_as!(
             ProjectAct,
             r#"
@@ -86,16 +83,10 @@ impl ProjectActRepository {
         .await
     }
 
-    pub async fn delete(
-        pool: &PgPool,
-        id: Uuid,
-    ) -> Result<bool, sqlx::Error> {
-        let result = sqlx::query!(
-            "DELETE FROM project_acts WHERE id = $1",
-            id
-        )
-        .execute(pool)
-        .await?;
+    pub async fn delete(pool: &PgPool, id: Uuid) -> Result<bool, sqlx::Error> {
+        let result = sqlx::query!("DELETE FROM project_acts WHERE id = $1", id)
+            .execute(pool)
+            .await?;
 
         Ok(result.rows_affected() > 0)
     }

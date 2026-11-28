@@ -1,10 +1,10 @@
-use sqlx::PgPool;
-use uuid::Uuid;
-use crate::models::project_synopsis::{ProjectSynopsis, UpdateProjectSynopsisInput};
 use crate::models::project::MemberRole;
-use crate::repository::project_synopsis_repository::ProjectSynopsisRepository;
+use crate::models::project_synopsis::{ProjectSynopsis, UpdateProjectSynopsisInput};
 use crate::repository::project_member_repository::ProjectMemberRepository;
+use crate::repository::project_synopsis_repository::ProjectSynopsisRepository;
+use sqlx::PgPool;
 use thiserror::Error;
+use uuid::Uuid;
 
 #[derive(Error, Debug)]
 pub enum ProjectSynopsisServiceError {

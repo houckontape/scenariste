@@ -9,8 +9,8 @@ import { TopBarComponent } from '../../../../shared/components/top-bar/top-bar.c
   selector: 'app-login-page',
   standalone: true,
   imports: [RouterLink, ReactiveFormsModule, CommonModule, TopBarComponent],
-  templateUrl: './login-page.html',
-  styleUrl: './login-page.scss'
+  templateUrl: './login-page.component.html',
+  styleUrl: './login-page.component.css'
 })
 export class LoginPageComponent {
   private readonly fb = inject(FormBuilder);

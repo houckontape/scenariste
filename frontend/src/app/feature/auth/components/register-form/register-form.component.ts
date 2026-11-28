@@ -7,7 +7,8 @@ import { RegisterInput } from '../../models/auth.model';
     selector: 'app-register-form',
     standalone: true,
     imports: [ReactiveFormsModule], // Plus besoin de modules globaux, on importe directement ce dont on a besoin
-    templateUrl: './register-form.html',
+    templateUrl: './register-form.component.html',
+    styleUrl: './register-form.component.css'
 })
 export class RegisterFormComponent {
     private readonly fb = inject(FormBuilder);

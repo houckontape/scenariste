@@ -1,24 +1,100 @@
-## Process de la mise en place de l environement de dev 
+## Lancer le projet en local
 
-### Démarrer la base de données sous docker
-depuis le terminal dans le dossier racine  
+Ces instructions permettent de démarrer Rustover SaaS après avoir récupéré le dépôt, sur Windows, macOS ou Linux.
+
+### Prérequis
+
+- [Git](https://git-scm.com/) pour cloner le dépôt.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) ou Docker Engine avec Docker Compose v2 (Linux). Le moteur Docker doit être démarré.
+- [Rust stable](https://www.rust-lang.org/tools/install) et Cargo.
+- [Node.js 20 LTS ou 22 LTS](https://nodejs.org/) avec npm, pour Angular 19.
+
+### Récupérer le code
+
+Clonez le dépôt GitHub, puis placez-vous à sa racine (le dossier qui contient `Cargo.toml` et `docker-compose.yml`) :
+
+```bash
+git clone <URL_DU_DEPOT> rustover-saas
+cd rustover-saas
+```
+
+### Configurer l'environnement
+
+Le fichier `.env` n'est pas versionné. Créez-le à la racine du dépôt avec les paramètres locaux suivants :
+
+```env
+DATABASE_URL=postgres://rustover_user:rustover_password@localhost:5432/rustover_dev
+JWT_SECRET=remplacer_par_une_cle_aleatoire_longue
+```
+
+Ces paramètres PostgreSQL correspondent au service défini dans `docker-compose.yml`. Remplacez `JWT_SECRET` par une valeur aléatoire privée (au moins 32 octets) et ne commitez jamais le fichier `.env` ni une vraie clé secrète.
+
+### Démarrer PostgreSQL
+
+Depuis la racine du dépôt, démarrez la base de données :
+
 ```bash
 docker compose up -d
-``` 
-### Arreter la base de données et vider les volummes
+```
+
+Attendez que PostgreSQL soit prêt avant de continuer. Vous pouvez vérifier l'état du conteneur avec `docker compose ps`.
+
+### Appliquer les migrations avant la première compilation
+
+Les requêtes SQLx sont vérifiées pendant la compilation et ont besoin des tables dans la base. Pour une base neuve, installez une fois l'outil SQLx CLI :
+
+```bash
+cargo install sqlx-cli --version 0.9.0 --no-default-features --features postgres,rustls
+```
+
+Puis, toujours depuis la racine et avec PostgreSQL démarré ainsi que `.env` créé, appliquez les migrations :
+
+```bash
+sqlx migrate run --source backend/migrations
+```
+
+Au démarrage, le backend applique également les migrations en attente. L'étape CLI ci-dessus est nécessaire avant la première compilation sur une base vide, car les macros de requêtes SQLx doivent déjà pouvoir vérifier le schéma.
+
+### Lancer le backend
+
+Dans un terminal à la racine du dépôt :
+
+```bash
+cargo run -p backend
+```
+
+Le serveur API écoute sur `http://localhost:3000`. Gardez ce terminal ouvert.
+
+### Installer et lancer le frontend
+
+Dans un second terminal :
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+L'application Angular est disponible sur `http://localhost:4200`. Gardez également ce terminal ouvert.
+
+### Vérifier le démarrage
+
+- Ouvrez `http://localhost:4200` pour vérifier que l'application Angular se charge.
+- Ouvrez `http://localhost:3000/api/status` ; l'API doit répondre `{"status": "OK"}`.
+- Vous pouvez ensuite tester le formulaire d'inscription dans l'application.
+
+### Arrêter les services
+
+Arrêtez les serveurs frontend et backend avec `Ctrl+C` dans leurs terminaux. Pour arrêter PostgreSQL sans supprimer les données :
+
+```bash
+docker compose down
+```
+
+Pour supprimer également le volume PostgreSQL et toutes les données locales, utilisez cette commande avec précaution :
+
 ```bash
 docker compose down -v
-```
-### Démarer le serveur API   
-depuis le dossier backend  
-```bash
-cargo run
-``` 
-
-### Démarer le serveur fronetnd
-
-```bash
-npm start
 ```
 
 ## Documentation de l'API

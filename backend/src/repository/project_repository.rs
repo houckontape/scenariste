@@ -1,12 +1,17 @@
+use crate::models::project::{
+    CreateProjectInput, MemberRole, Project, ProjectType, ProjectWithRole, UpdateProjectInput,
+};
+use slug::slugify;
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::project::{Project, ProjectWithRole, CreateProjectInput, UpdateProjectInput, ProjectType, MemberRole};
-use slug::slugify;
 
 pub struct ProjectRepository;
 
 impl ProjectRepository {
-    pub async fn list_for_user(pool: &PgPool, user_id: Uuid) -> Result<Vec<ProjectWithRole>, sqlx::Error> {
+    pub async fn list_for_user(
+        pool: &PgPool,
+        user_id: Uuid,
+    ) -> Result<Vec<ProjectWithRole>, sqlx::Error> {
         let projects = sqlx::query_as!(
             ProjectWithRole,
             r#"
@@ -27,7 +32,11 @@ impl ProjectRepository {
         Ok(projects)
     }
 
-    pub async fn find_by_id(pool: &PgPool, project_id: Uuid, user_id: Uuid) -> Result<Option<ProjectWithRole>, sqlx::Error> {
+    pub async fn find_by_id(
+        pool: &PgPool,
+        project_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Option<ProjectWithRole>, sqlx::Error> {
         let project = sqlx::query_as!(
             ProjectWithRole,
             r#"
@@ -48,7 +57,11 @@ impl ProjectRepository {
         Ok(project)
     }
 
-    pub async fn create(pool: &PgPool, user_id: Uuid, input: CreateProjectInput) -> Result<Project, sqlx::Error> {
+    pub async fn create(
+        pool: &PgPool,
+        user_id: Uuid,
+        input: CreateProjectInput,
+    ) -> Result<Project, sqlx::Error> {
         let mut tx = pool.begin().await?;
 
         let slug = slugify(&input.title);
@@ -87,7 +100,11 @@ impl ProjectRepository {
         Ok(project)
     }
 
-    pub async fn update(pool: &PgPool, project_id: Uuid, input: UpdateProjectInput) -> Result<Project, sqlx::Error> {
+    pub async fn update(
+        pool: &PgPool,
+        project_id: Uuid,
+        input: UpdateProjectInput,
+    ) -> Result<Project, sqlx::Error> {
         let slug = input.title.as_ref().map(|t| slugify(t));
 
         let project = sqlx::query_as!(
@@ -119,7 +136,11 @@ impl ProjectRepository {
         Ok(project)
     }
 
-    pub async fn delete(pool: &PgPool, project_id: Uuid, user_id: Uuid) -> Result<bool, sqlx::Error> {
+    pub async fn delete(
+        pool: &PgPool,
+        project_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<bool, sqlx::Error> {
         // Seul le propriétaire peut supprimer le projet
         let result = sqlx::query!(
             r#"

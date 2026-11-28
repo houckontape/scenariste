@@ -10,8 +10,8 @@ import { CommonModule } from '@angular/common';
     selector: 'app-register-page',
     standalone: true,
     imports: [RouterLink, TopBarComponent, ReactiveFormsModule, CommonModule],
-    templateUrl: './register-page.html',
-    styleUrl: './register-page.scss'
+    templateUrl: './register-page.component.html',
+    styleUrl: './register-page.component.css'
 })
 export class RegisterPageComponent {
     protected readonly authStore = inject(AuthStore);

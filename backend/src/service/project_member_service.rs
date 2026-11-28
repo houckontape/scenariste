@@ -1,9 +1,9 @@
-use sqlx::PgPool;
-use uuid::Uuid;
 use crate::models::project::MemberRole;
-use crate::models::project_member::{ProjectMemberDetails, AddMemberInput, UpdateMemberRoleInput};
+use crate::models::project_member::{AddMemberInput, ProjectMemberDetails, UpdateMemberRoleInput};
 use crate::repository::project_member_repository::ProjectMemberRepository;
+use sqlx::PgPool;
 use thiserror::Error;
+use uuid::Uuid;
 
 #[derive(Error, Debug)]
 pub enum ProjectMemberServiceError {
@@ -54,7 +54,9 @@ impl ProjectMemberService {
             .await
             .map_err(|e| match e {
                 sqlx::Error::RowNotFound => ProjectMemberServiceError::UserNotFound,
-                sqlx::Error::Database(db_err) if db_err.is_unique_violation() => ProjectMemberServiceError::AlreadyMember,
+                sqlx::Error::Database(db_err) if db_err.is_unique_violation() => {
+                    ProjectMemberServiceError::AlreadyMember
+                }
                 _ => ProjectMemberServiceError::DatabaseError(e),
             })
     }
@@ -94,7 +96,8 @@ impl ProjectMemberService {
         }
 
         // 2. Vérifier s'il reste d'autres owners si on supprime un owner
-        let target_role = ProjectMemberRepository::get_user_role(pool, project_id, target_user_id).await?;
+        let target_role =
+            ProjectMemberRepository::get_user_role(pool, project_id, target_user_id).await?;
         if target_role == Some(MemberRole::Owner) {
             let owners_count = sqlx::query_scalar!(
                 "SELECT count(*) FROM project_members WHERE project_id = $1 AND role = 'owner'",
@@ -110,7 +113,8 @@ impl ProjectMemberService {
         }
 
         // 3. Supprimer
-        let deleted = ProjectMemberRepository::remove_member(pool, project_id, target_user_id).await?;
+        let deleted =
+            ProjectMemberRepository::remove_member(pool, project_id, target_user_id).await?;
         if deleted {
             Ok(())
         } else {

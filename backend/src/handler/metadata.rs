@@ -1,7 +1,7 @@
-use axum::{extract::State, response::IntoResponse, Json};
-use sqlx::PgPool;
 use crate::models::scene::{SceneSetting, SceneTimeOfDay};
 use crate::repository::shooting_technique_repository::ShootingTechniqueRepository;
+use axum::{extract::State, response::IntoResponse, Json};
+use sqlx::PgPool;
 
 pub async fn get_scene_settings() -> impl IntoResponse {
     Json(SceneSetting::all())

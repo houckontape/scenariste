@@ -1,11 +1,15 @@
+use crate::models::character_bible::{CharacterBible, CreateCharacterInput, UpdateCharacterInput};
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::character_bible::{CharacterBible, CreateCharacterInput, UpdateCharacterInput};
 
 pub struct CharacterBibleRepository;
 
 impl CharacterBibleRepository {
-    pub async fn list_by_project(pool: &PgPool, project_id: Uuid, user_id: Uuid) -> Result<Vec<CharacterBible>, sqlx::Error> {
+    pub async fn list_by_project(
+        pool: &PgPool,
+        project_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Vec<CharacterBible>, sqlx::Error> {
         let characters = sqlx::query_as!(
             CharacterBible,
             r#"
@@ -25,7 +29,11 @@ impl CharacterBibleRepository {
         Ok(characters)
     }
 
-    pub async fn find_by_id(pool: &PgPool, character_id: Uuid, user_id: Uuid) -> Result<Option<CharacterBible>, sqlx::Error> {
+    pub async fn find_by_id(
+        pool: &PgPool,
+        character_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Option<CharacterBible>, sqlx::Error> {
         let character = sqlx::query_as!(
             CharacterBible,
             r#"
@@ -44,7 +52,11 @@ impl CharacterBibleRepository {
         Ok(character)
     }
 
-    pub async fn create(pool: &PgPool, user_id: Uuid, input: CreateCharacterInput) -> Result<CharacterBible, sqlx::Error> {
+    pub async fn create(
+        pool: &PgPool,
+        user_id: Uuid,
+        input: CreateCharacterInput,
+    ) -> Result<CharacterBible, sqlx::Error> {
         // Vérification de l'accès au projet (owner ou write)
         let has_access = sqlx::query!(
             r#"
@@ -81,7 +93,12 @@ impl CharacterBibleRepository {
         Ok(character)
     }
 
-    pub async fn update(pool: &PgPool, character_id: Uuid, user_id: Uuid, input: UpdateCharacterInput) -> Result<CharacterBible, sqlx::Error> {
+    pub async fn update(
+        pool: &PgPool,
+        character_id: Uuid,
+        user_id: Uuid,
+        input: UpdateCharacterInput,
+    ) -> Result<CharacterBible, sqlx::Error> {
         let character = sqlx::query_as!(
             CharacterBible,
             r#"
@@ -113,7 +130,11 @@ impl CharacterBibleRepository {
         Ok(character)
     }
 
-    pub async fn delete(pool: &PgPool, character_id: Uuid, user_id: Uuid) -> Result<bool, sqlx::Error> {
+    pub async fn delete(
+        pool: &PgPool,
+        character_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<bool, sqlx::Error> {
         let result = sqlx::query!(
             r#"
             DELETE FROM character_bible 

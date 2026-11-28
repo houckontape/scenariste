@@ -15,8 +15,8 @@ impl ProfileRepository {
             "#,
             user_id
         )
-            .execute(&mut **tx)
-            .await?;
+        .execute(&mut **tx)
+        .await?;
 
         Ok(())
     }

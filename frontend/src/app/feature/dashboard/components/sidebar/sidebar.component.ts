@@ -9,7 +9,7 @@ import { filter } from 'rxjs';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './sidebar.component.html',
-  styleUrl: './sidebar.component.scss'
+  styleUrl: './sidebar.component.css'
 })
 export class SidebarComponent {
   private readonly authStore = inject(AuthStore);

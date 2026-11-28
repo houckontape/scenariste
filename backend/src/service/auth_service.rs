@@ -1,13 +1,16 @@
-use uuid::Uuid; // <-- Assure-toi que cet import est présent
-use argon2::{password_hash::{PasswordHasher, SaltString}, Argon2, PasswordVerifier};
-use sqlx::PgPool;
-use crate::repository::user_repository::UserRepository;
-use crate::repository::profile_repository::ProfileRepository;
-use crate::models::auth::{Claims, AuthResponse, UserSummary};
-use jsonwebtoken::{encode, Header, EncodingKey};
-use chrono::{Utc, Duration};
+use crate::models::auth::{AuthResponse, Claims, UserSummary};
 use crate::models::user::{User, UserRole};
+use crate::repository::profile_repository::ProfileRepository;
+use crate::repository::user_repository::UserRepository;
 use argon2::PasswordHash;
+use argon2::{
+    password_hash::{PasswordHasher, SaltString},
+    Argon2, PasswordVerifier,
+};
+use chrono::{Duration, Utc};
+use jsonwebtoken::{encode, EncodingKey, Header};
+use sqlx::PgPool;
+use uuid::Uuid; // <-- Assure-toi que cet import est présent
 
 pub enum AuthServiceError {
     PasswordTooShort,
@@ -25,7 +28,8 @@ impl AuthService {
         pool: &PgPool,
         email: &str,
         raw_password: &str,
-    ) -> Result<Uuid, AuthServiceError> { // <-- Doit être Uuid, pas i32
+    ) -> Result<Uuid, AuthServiceError> {
+        // <-- Doit être Uuid, pas i32
         // 1. Validation métier
         if raw_password.len() < 8 {
             return Err(AuthServiceError::PasswordTooShort);
@@ -35,11 +39,12 @@ impl AuthService {
         let mut salt_bytes = [0u8; 16];
         argon2::password_hash::rand_core::RngCore::try_fill_bytes(
             &mut argon2::password_hash::rand_core::OsRng,
-            &mut salt_bytes
-        ).map_err(|_| AuthServiceError::EntropyError)?;
+            &mut salt_bytes,
+        )
+        .map_err(|_| AuthServiceError::EntropyError)?;
 
-        let salt = SaltString::encode_b64(&salt_bytes)
-            .map_err(|_| AuthServiceError::EntropyError)?;
+        let salt =
+            SaltString::encode_b64(&salt_bytes).map_err(|_| AuthServiceError::EntropyError)?;
 
         let argon2 = Argon2::default();
         let password_hash = argon2
@@ -48,7 +53,9 @@ impl AuthService {
             .to_string();
 
         // 3. Gestion de la Transaction
-        let mut tx = pool.begin().await
+        let mut tx = pool
+            .begin()
+            .await
             .map_err(|e| AuthServiceError::DatabaseError(e.to_string()))?;
 
         // Étape A: Création de l'user (user_id récupère ici le Uuid du UserRepository)
@@ -69,7 +76,8 @@ impl AuthService {
             .map_err(|e| AuthServiceError::DatabaseError(e.to_string()))?;
 
         // Étape C: Commit
-        tx.commit().await
+        tx.commit()
+            .await
             .map_err(|e| AuthServiceError::DatabaseError(e.to_string()))?;
 
         Ok(user_id) // <-- Retourne le Uuid
@@ -92,8 +100,8 @@ impl AuthService {
         .ok_or(AuthServiceError::InvalidCredentials)?;
 
         // 2. Vérifier le mot de passe
-        let parsed_hash = PasswordHash::new(&user.password_hash)
-            .map_err(|_| AuthServiceError::EntropyError)?;
+        let parsed_hash =
+            PasswordHash::new(&user.password_hash).map_err(|_| AuthServiceError::EntropyError)?;
 
         Argon2::default()
             .verify_password(password.as_bytes(), &parsed_hash)

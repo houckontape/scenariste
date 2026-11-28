@@ -1,5 +1,5 @@
-use sqlx::PgPool;
 use crate::models::shooting_technique::ShootingTechnique;
+use sqlx::PgPool;
 
 pub struct ShootingTechniqueRepository;
 

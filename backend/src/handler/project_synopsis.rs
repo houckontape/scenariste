@@ -1,3 +1,8 @@
+use crate::models::auth::Claims;
+use crate::models::project_synopsis::UpdateProjectSynopsisInput;
+use crate::service::project_synopsis_service::{
+    ProjectSynopsisService, ProjectSynopsisServiceError,
+};
 use axum::{
     extract::{Path, State},
     http::StatusCode,
@@ -6,9 +11,6 @@ use axum::{
 };
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::auth::Claims;
-use crate::models::project_synopsis::UpdateProjectSynopsisInput;
-use crate::service::project_synopsis_service::{ProjectSynopsisService, ProjectSynopsisServiceError};
 
 pub async fn get_synopsis(
     State(pool): State<PgPool>,
@@ -46,8 +48,15 @@ pub async fn delete_synopsis(
 
 fn handle_service_error(err: ProjectSynopsisServiceError) -> (StatusCode, String) {
     match err {
-        ProjectSynopsisServiceError::NotFound => (StatusCode::NOT_FOUND, "Synopsis non trouvé".to_string()),
-        ProjectSynopsisServiceError::Unauthorized => (StatusCode::FORBIDDEN, "Accès refusé".to_string()),
-        ProjectSynopsisServiceError::DatabaseError(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("Erreur serveur : {}", e)),
+        ProjectSynopsisServiceError::NotFound => {
+            (StatusCode::NOT_FOUND, "Synopsis non trouvé".to_string())
+        }
+        ProjectSynopsisServiceError::Unauthorized => {
+            (StatusCode::FORBIDDEN, "Accès refusé".to_string())
+        }
+        ProjectSynopsisServiceError::DatabaseError(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Erreur serveur : {}", e),
+        ),
     }
 }

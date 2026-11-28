@@ -7,7 +7,8 @@ import { LoginInput } from '../../models/auth.model';
     selector: 'app-login-form',
     standalone: true,
     imports: [ReactiveFormsModule],
-    templateUrl: './login-form.html',
+    templateUrl: './login-form.component.html',
+    styleUrl: './login-form.component.css'
 })
 export class LoginFormComponent {
     private readonly fb = inject(FormBuilder);

@@ -1,8 +1,8 @@
+use crate::models::project::MemberRole;
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
-use chrono::{DateTime, Utc};
-use crate::models::project::MemberRole;
 
 #[derive(Debug, FromRow, Serialize, Deserialize)]
 pub struct ProjectMemberDetails {

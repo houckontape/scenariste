@@ -5,15 +5,7 @@ import { RouterOutlet } from '@angular/router';
     selector: 'app-root',
     standalone: true,
     imports: [RouterOutlet],
-    template: `
-        <router-outlet></router-outlet>
-    `,
-    styles: [`
-    :host {
-      display: block;
-      min-height: 100vh;
-      background-color: #ffffff;
-    }
-  `]
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.css'
 })
 export class AppComponent {}

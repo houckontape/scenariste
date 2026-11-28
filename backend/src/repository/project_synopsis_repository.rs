@@ -1,6 +1,6 @@
+use crate::models::project_synopsis::{ProjectSynopsis, UpdateProjectSynopsisInput};
 use sqlx::PgPool;
 use uuid::Uuid;
-use crate::models::project_synopsis::{ProjectSynopsis, UpdateProjectSynopsisInput};
 
 pub struct ProjectSynopsisRepository;
 
@@ -48,10 +48,7 @@ impl ProjectSynopsisRepository {
         .await
     }
 
-    pub async fn delete(
-        pool: &PgPool,
-        project_id: Uuid,
-    ) -> Result<bool, sqlx::Error> {
+    pub async fn delete(pool: &PgPool, project_id: Uuid) -> Result<bool, sqlx::Error> {
         let result = sqlx::query!(
             "DELETE FROM project_synopses WHERE project_id = $1",
             project_id
