@@ -10,7 +10,7 @@ import { ProjectType } from '../../models/project.model';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './project-create.component.html',
-  styleUrl: './project-create.component.css'
+  styleUrl: './project-create.component.scss'
 })
 export class ProjectCreateComponent {
   private readonly fb = inject(FormBuilder);

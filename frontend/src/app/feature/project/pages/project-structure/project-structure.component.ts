@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './project-structure.component.html',
-  styleUrl: './project-structure.component.css'
+  styleUrl: './project-structure.component.scss'
 })
 export class ProjectStructureComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);

@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
   imports: [CommonModule, RouterLink],
   providers: [DatePipe],
   templateUrl: './workspace-home.component.html',
-  styleUrl: './workspace-home.component.css'
+  styleUrl: './workspace-home.component.scss'
 })
 export class WorkspaceHomeComponent implements OnInit {
   private readonly authStore = inject(AuthStore);
