@@ -1,5 +1,5 @@
 <div class="space-y-6">
-  <header class="flex justify-between items-start">
+  <header class="action-row">
     <div>
       <h1 class="text-3xl font-bold text-slate-900">Bienvenue, {{ userName }} !</h1>
       <p class="text-slate-500 mt-2">Prêt à écrire votre prochain chef-d'œuvre ? Voici un aperçu de votre activité.</p>
@@ -86,9 +86,11 @@
       </div>
       <h2 class="text-xl font-semibold text-slate-700">Aucun projet récent</h2>
       <p class="text-slate-500 mt-2 max-w-sm">Commencez par créer un nouveau projet pour voir vos statistiques apparaître ici.</p>
-      <a routerLink="/dashboard/projects/create" class="create-btn">
-        Créer mon premier projet
-      </a>
+      <div class="action-buttons empty-state-actions">
+        <a routerLink="/dashboard/projects/create" class="create-btn">
+          Créer mon premier projet
+        </a>
+      </div>
     </div>
   }
 </div>

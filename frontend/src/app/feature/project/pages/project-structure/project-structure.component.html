@@ -1,5 +1,5 @@
 <div class="space-y-6">
-  <header class="flex justify-between items-center">
+  <header class="action-row">
     <div>
       <h1 class="text-2xl font-bold text-slate-900">Structure Narrative</h1>
       <p class="text-slate-500">Organisez votre récit en actes et scènes.</p>
@@ -12,16 +12,16 @@
   <div class="space-y-8">
     @for (act of acts(); track act.id) {
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 action-row">
           <div class="flex items-center space-x-4">
             <span class="bg-amber-100 text-amber-700 w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">{{ act.position }}</span>
             <h2 class="text-lg font-bold text-slate-800">{{ act.title }}</h2>
           </div>
-          <div class="flex items-center space-x-2">
+          <div class="action-buttons">
             <button (click)="openAddSceneModal(act)" class="text-xs bg-white border border-slate-200 px-3 py-1.5 rounded-md hover:bg-slate-50 transition-colors font-medium">
               <i class="fa-solid fa-plus mr-1"></i> Scène
             </button>
-            <button (click)="deleteAct(act.id)" class="text-slate-400 hover:text-red-500 transition-colors p-1.5">
+            <button (click)="deleteAct(act.id)" class="delete-button" [attr.aria-label]="'Supprimer l’acte ' + act.title" [title]="'Supprimer ' + act.title">
               <i class="fa-solid fa-trash-can text-sm"></i>
             </button>
           </div>
@@ -31,10 +31,10 @@
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             @for (scene of getScenesForAct(act.id); track scene.id) {
               <div class="p-4 rounded-lg border border-slate-100 bg-slate-50/50 hover:border-amber-200 hover:bg-amber-50/30 transition-all cursor-pointer group">
-                <div class="flex justify-between items-start mb-2">
+                <div class="action-row mb-2">
                   <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Scène {{ scene.position }}</span>
-                  <button (click)="deleteScene(scene.id); $event.stopPropagation()" class="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <i class="fa-solid fa-xmark"></i>
+                  <button (click)="deleteScene(scene.id); $event.stopPropagation()" class="delete-button" [attr.aria-label]="'Supprimer la scène ' + scene.position" [title]="'Supprimer la scène ' + scene.position">
+                    <i class="fa-solid fa-trash-can"></i>
                   </button>
                 </div>
                 <div class="flex items-baseline space-x-1 mb-1">
@@ -57,9 +57,11 @@
         <i class="fa-solid fa-layer-group text-4xl text-slate-200 mb-4"></i>
         <h3 class="text-lg font-medium text-slate-600">Votre structure est vide</h3>
         <p class="text-slate-400 mt-1">Commencez par ajouter l'Acte I pour structurer votre récit.</p>
-        <button (click)="createAct()" class="mt-6 bg-amber-600 text-white px-6 py-2 rounded-lg hover:bg-amber-700 transition-colors">
-          Créer l'Acte I
-        </button>
+        <div class="action-buttons empty-state-actions mt-6">
+          <button (click)="createAct()" class="bg-amber-600 text-white px-6 py-2 rounded-lg hover:bg-amber-700 transition-colors">
+            Créer l'Acte I
+          </button>
+        </div>
       </div>
     }
   </div>
@@ -134,7 +136,7 @@
         </div>
       </div>
 
-      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-3">
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 action-buttons">
         <button (click)="showSceneModal.set(false)" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 transition-colors">
           Annuler
         </button>

@@ -44,7 +44,7 @@
       </div>
     </div>
 
-    <div class="p-6 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+    <div class="p-6 bg-slate-50 border-t border-slate-100 action-buttons">
       <button class="px-4 py-2 text-slate-600 hover:text-slate-800 font-medium">Annuler</button>
       <button class="px-6 py-2 bg-cinema-dark text-white rounded-lg hover:bg-cinema-deep transition-colors font-medium">Sauvegarder</button>
     </div>
@@ -55,7 +55,7 @@
       <h2 class="text-lg font-semibold text-slate-800">Compte</h2>
     </div>
     <div class="p-6 space-y-4">
-      <div class="flex justify-between items-center py-2">
+      <div class="action-row py-2">
         <div>
           <p class="text-sm font-medium text-slate-700">Adresse email</p>
           <p class="text-slate-500">{{ user()?.email }}</p>
@@ -63,7 +63,7 @@
         <button class="text-cinema-dark hover-underline text-sm font-medium">Modifier</button>
       </div>
       <div class="h-px bg-slate-100"></div>
-      <div class="flex justify-between items-center py-2">
+      <div class="action-row py-2">
         <div>
           <p class="text-sm font-medium text-slate-700">Type de compte</p>
           <p class="text-slate-500 uppercase tracking-tight text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded inline-block font-bold mt-1">
