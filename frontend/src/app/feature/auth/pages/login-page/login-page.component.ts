@@ -2,13 +2,13 @@ import { Component, inject } from '@angular/core';
 import { AuthStore } from '../../store/auth.store';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { TopBarComponent } from '../../../../shared/components/top-bar/top-bar.component';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule, CommonModule, TopBarComponent],
+  imports: [RouterLink, ReactiveFormsModule, TopBarComponent],
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.scss'
 })
