@@ -202,3 +202,12 @@ body {
   outline: 2px solid #ef4444;
   outline-offset: 2px;
 }
+
+button:not(.delete-button):not(.edit-button):not(.burger-menu) {
+  background-color: var(--color-cinema-dark);
+  color: #ffffff;
+}
+
+button:not(.delete-button):not(.edit-button):not(.burger-menu):hover:not(:disabled) {
+  background-color: var(--color-cinema-deep);
+}

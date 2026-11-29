@@ -85,12 +85,12 @@
 }
 
 .btn-hero-primary {
-  background-color: var(--color-cinema-light);
-  color: var(--color-cinema-dark);
+  background-color: var(--color-cinema-dark);
+  color: white;
   box-shadow: 0 10px 25px -5px rgba(238, 245, 248, 0.2);
 
   &:hover {
-    background-color: white;
+    background-color: var(--color-cinema-deep);
     transform: translateY(-3px);
     box-shadow: 0 15px 30px -5px rgba(255, 255, 255, 0.3);
   }
@@ -99,10 +99,10 @@
 .btn-hero-outline {
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: white;
-  background-color: transparent;
+  background-color: var(--color-cinema-dark);
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--color-cinema-deep);
     border-color: white;
     transform: translateY(-3px);
   }
