@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { AuthStore } from '../../../auth/store/auth.store';
 import { ProjectStore } from '../../../project/store/project.store';
@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
   imports: [CommonModule, RouterLink],
   providers: [DatePipe],
   templateUrl: './workspace-home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './workspace-home.component.scss'
 })
 export class WorkspaceHomeComponent implements OnInit {

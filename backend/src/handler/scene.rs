@@ -70,6 +70,10 @@ fn handle_service_error(err: SceneServiceError) -> (StatusCode, String) {
     match err {
         SceneServiceError::NotFound => (StatusCode::NOT_FOUND, "Scène non trouvée".to_string()),
         SceneServiceError::Unauthorized => (StatusCode::FORBIDDEN, "Accès refusé".to_string()),
+        SceneServiceError::InvalidLocation => (
+            StatusCode::BAD_REQUEST,
+            "Le lieu doit appartenir au même projet que la scène".to_string(),
+        ),
         SceneServiceError::DatabaseError(e) => (
             StatusCode::INTERNAL_SERVER_ERROR,
             format!("Erreur serveur : {}", e),

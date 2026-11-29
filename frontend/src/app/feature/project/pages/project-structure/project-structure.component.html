@@ -33,9 +33,14 @@
               <div class="p-4 rounded-lg border border-slate-100 bg-slate-50/50 hover:border-amber-200 hover:bg-amber-50/30 transition-all cursor-pointer group">
                 <div class="action-row mb-2">
                   <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Scène {{ scene.position }}</span>
-                  <button (click)="deleteScene(scene.id); $event.stopPropagation()" class="delete-button" [attr.aria-label]="'Supprimer la scène ' + scene.position" [title]="'Supprimer la scène ' + scene.position">
-                    <i class="fa-solid fa-trash-can"></i>
-                  </button>
+                  <div class="flex items-center gap-2">
+                    <button (click)="openEditSceneModal(scene); $event.stopPropagation()" class="text-slate-500 hover:text-amber-700" [attr.aria-label]="'Modifier la scène ' + scene.position" [title]="'Modifier la scène ' + scene.position">
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button (click)="deleteScene(scene.id); $event.stopPropagation()" class="delete-button" [attr.aria-label]="'Supprimer la scène ' + scene.position" [title]="'Supprimer la scène ' + scene.position">
+                      <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="flex items-baseline space-x-1 mb-1">
                   <span class="text-[10px] font-black text-amber-600">{{ scene.setting }}.</span>
@@ -67,13 +72,13 @@
   </div>
 </div>
 
-<!-- Modal Ajout Scène -->
+<!-- Modal Ajout / Modification Scène -->
 @if (showSceneModal()) {
   <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-        <h3 class="font-bold text-slate-800">Ajouter une nouvelle scène</h3>
-        <button (click)="showSceneModal.set(false)" class="text-slate-400 hover:text-slate-600">
+        <h3 class="font-bold text-slate-800">{{ editingScene() ? 'Modifier la scène' : 'Ajouter une nouvelle scène' }}</h3>
+        <button (click)="showSceneModal.set(false)" [disabled]="isSavingScene()" class="text-slate-400 hover:text-slate-600 disabled:opacity-50">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -92,8 +97,25 @@
               </select>
             </div>
             <div class="col-span-5">
-              <label class="block text-xs font-medium text-slate-500 mb-1">Lieu</label>
-              <input type="text" [(ngModel)]="sceneForm.location" placeholder="SALON, FORÊT..." class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500 uppercase">
+              <label for="scene-location" class="block text-xs font-medium text-slate-500 mb-1">Lieu</label>
+              <select id="scene-location" [(ngModel)]="sceneForm.location_id" class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500">
+                <option value="">-- Sélectionner un lieu --</option>
+                @for (location of locations(); track location.id) {
+                  <option [value]="location.id">{{ location.name | uppercase }}</option>
+                }
+              </select>
+              @if (locations().length === 0) {
+                <p class="mt-1 text-xs text-slate-400">Ajoutez un lieu pour pouvoir l’associer à cette scène.</p>
+              }
+              <div class="mt-2 flex gap-2">
+                <input type="text" [(ngModel)]="newLocationName" placeholder="Ajouter un lieu à la liste du projet" maxlength="255" class="min-w-0 flex-1 bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500">
+                <button type="button" (click)="createLocation()" [disabled]="!newLocationName.trim() || isCreatingLocation()" class="shrink-0 rounded-lg bg-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-300 disabled:cursor-not-allowed disabled:opacity-50">
+                  {{ isCreatingLocation() ? 'Ajout…' : 'Ajouter' }}
+                </button>
+              </div>
+              @if (locationError()) {
+                <p class="mt-1 text-xs text-red-600" role="alert">{{ locationError() }}</p>
+              }
             </div>
             <div class="col-span-4">
               <label class="block text-xs font-medium text-slate-500 mb-1">Moment</label>
@@ -109,39 +131,53 @@
           </div>
         </div>
 
-        <!-- Action Section -->
-        <div class="space-y-4">
-          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Description de l'action</h4>
-          <textarea [(ngModel)]="sceneForm.action" rows="3" placeholder="Décrivez l'action de la scène..." class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500"></textarea>
-        </div>
-
-        <!-- Dialogue Section -->
-        <div class="space-y-4">
-          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Premier Dialogue (Optionnel)</h4>
-          <div class="grid grid-cols-1 gap-4">
+        @if (editingScene()) {
+          <div class="space-y-4">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Contenu de la scène</h4>
+            <textarea [(ngModel)]="sceneForm.content" rows="8" placeholder="Décrivez le contenu de la scène..." class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500"></textarea>
             <div>
-              <label class="block text-xs font-medium text-slate-500 mb-1">Personnage</label>
-              <select [(ngModel)]="sceneForm.character" class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500">
-                <option value="">-- Sélectionner un personnage --</option>
-                @for (char of characters(); track char.id) {
-                  <option [value]="char.full_name">{{ char.full_name | uppercase }}</option>
-                }
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 mb-1">Réplique</label>
-              <textarea [(ngModel)]="sceneForm.dialogue" rows="2" placeholder="Saisissez la réplique..." class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500"></textarea>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Note (optionnelle)</label>
+              <textarea [(ngModel)]="sceneForm.note" rows="2" placeholder="Ajouter une note..." class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500"></textarea>
             </div>
           </div>
-        </div>
+        } @else {
+          <!-- Action Section -->
+          <div class="space-y-4">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Description de l'action</h4>
+            <textarea [(ngModel)]="sceneForm.action" rows="3" placeholder="Décrivez l'action de la scène..." class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500"></textarea>
+          </div>
+
+          <!-- Dialogue Section -->
+          <div class="space-y-4">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Premier Dialogue (Optionnel)</h4>
+            <div class="grid grid-cols-1 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Personnage</label>
+                <select [(ngModel)]="sceneForm.character" class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500">
+                  <option value="">-- Sélectionner un personnage --</option>
+                  @for (char of characters(); track char.id) {
+                    <option [value]="char.full_name">{{ char.full_name | uppercase }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Réplique</label>
+                <textarea [(ngModel)]="sceneForm.dialogue" rows="2" placeholder="Saisissez la réplique..." class="w-full bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-amber-500"></textarea>
+              </div>
+            </div>
+          </div>
+        }
+        @if (sceneError()) {
+          <p class="text-sm text-red-600" role="alert">{{ sceneError() }}</p>
+        }
       </div>
 
       <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 action-buttons">
-        <button (click)="showSceneModal.set(false)" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 transition-colors">
+        <button (click)="showSceneModal.set(false)" [disabled]="isSavingScene()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 transition-colors disabled:opacity-50">
           Annuler
         </button>
-        <button (click)="submitScene()" [disabled]="!sceneForm.location" class="bg-amber-600 text-white px-6 py-2 rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-          Enregistrer la scène
+        <button (click)="submitScene()" [disabled]="(!editingScene() && !sceneForm.location_id) || isSavingScene()" class="bg-amber-600 text-white px-6 py-2 rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+          {{ isSavingScene() ? 'Enregistrement…' : editingScene() ? 'Enregistrer les modifications' : 'Enregistrer la scène' }}
         </button>
       </div>
     </div>

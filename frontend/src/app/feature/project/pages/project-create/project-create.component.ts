@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import { ProjectType } from '../../models/project.model';
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './project-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-create.component.scss'
 })
 export class ProjectCreateComponent {

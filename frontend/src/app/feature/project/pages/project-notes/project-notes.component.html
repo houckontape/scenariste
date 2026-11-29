@@ -4,13 +4,13 @@
       <h1 class="text-2xl font-bold text-slate-900">Notes & Brainstorming</h1>
       <p class="text-slate-500">Capturez vos idées, thèmes et recherches.</p>
     </div>
-    <button (click)="showCreateForm = true" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+    <button (click)="showCreateForm = true" class="bg-blue-600  px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
       <i class="fa-solid fa-plus mr-2"></i> Nouvelle Note
     </button>
   </header>
 
   @if (showCreateForm) {
-    <div class="bg-white p-6 rounded-xl border border-blue-200 shadow-sm animate-in fade-in slide-in-from-top-4 duration-300">
+    <div class="note bg-white p-6 rounded-xl border border-blue-200 shadow-sm animate-in fade-in slide-in-from-top-4 duration-300">
       <h2 class="text-lg font-bold mb-4">Créer une note</h2>
       <div class="space-y-4">
         <div>
@@ -27,13 +27,13 @@
         </div>
         <div class="action-buttons">
           <button (click)="showCreateForm = false" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Annuler</button>
-          <button (click)="createNote()" [disabled]="!newNote.title || !newNote.content" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">Enregistrer</button>
+          <button (click)="createNote()" [disabled]="!newNote.title || !newNote.content" class="bg-blue-600 px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">Enregistrer</button>
         </div>
       </div>
     </div>
   }
 
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  <div class="note grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     @for (note of notes(); track note.id) {
       <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative group">
         <div class="action-row mb-3">

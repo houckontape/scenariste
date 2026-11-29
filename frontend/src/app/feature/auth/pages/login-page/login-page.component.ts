@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AuthStore } from '../../store/auth.store';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,6 +10,7 @@ import { TopBarComponent } from '../../../../shared/components/top-bar/top-bar.c
   standalone: true,
   imports: [RouterLink, ReactiveFormsModule, TopBarComponent],
   templateUrl: './login-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './login-page.scss'
 })
 export class LoginPageComponent {

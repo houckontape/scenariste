@@ -1,8 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ProjectFeatureService } from '../../services/project-feature.service';
-import { ProjectAct, Scene, CharacterBible, SceneSetting, SceneTimeOfDay, CreateSceneInput } from '../../models/project-features.model';
+import { ProjectAct, Scene, CharacterBible, ProjectLocation, SceneSetting, SceneTimeOfDay } from '../../models/project-features.model';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './project-structure.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-structure.component.scss'
 })
 export class ProjectStructureComponent implements OnInit {
@@ -20,17 +21,26 @@ export class ProjectStructureComponent implements OnInit {
   acts = signal<ProjectAct[]>([]);
   scenes = signal<Scene[]>([]);
   characters = signal<CharacterBible[]>([]);
+  locations = signal<ProjectLocation[]>([]);
+  isCreatingLocation = signal(false);
+  locationError = signal<string | null>(null);
+  isSavingScene = signal(false);
+  sceneError = signal<string | null>(null);
   
   showSceneModal = signal(false);
+  editingScene = signal<Scene | null>(null);
   currentActForScene: ProjectAct | null = null;
+  newLocationName = '';
   
   sceneForm = {
     setting: 'INT' as SceneSetting,
-    location: '',
+    location_id: '',
     time_of_day: 'DAY' as SceneTimeOfDay,
     action: '',
     character: '',
-    dialogue: ''
+    dialogue: '',
+    content: '',
+    note: ''
   };
 
   ngOnInit(): void {
@@ -49,6 +59,9 @@ export class ProjectStructureComponent implements OnInit {
     });
     this.projectFeatureService.getCharacters(this.projectId).subscribe(chars => {
       this.characters.set(chars);
+    });
+    this.projectFeatureService.getLocations(this.projectId).subscribe(locations => {
+      this.locations.set(locations.sort((a, b) => a.name.localeCompare(b.name)));
     });
   }
 
@@ -70,45 +83,137 @@ export class ProjectStructureComponent implements OnInit {
   }
 
   openAddSceneModal(act: ProjectAct): void {
+    this.editingScene.set(null);
     this.currentActForScene = act;
     this.sceneForm = {
       setting: 'INT',
-      location: '',
+      location_id: '',
       time_of_day: 'DAY',
       action: '',
       character: '',
-      dialogue: ''
+      dialogue: '',
+      content: '',
+      note: ''
     };
+    this.newLocationName = '';
+    this.locationError.set(null);
+    this.sceneError.set(null);
     this.showSceneModal.set(true);
   }
 
-  submitScene(): void {
-    if (!this.currentActForScene || !this.sceneForm.location) return;
+  openEditSceneModal(scene: Scene): void {
+    this.editingScene.set(scene);
+    this.currentActForScene = this.acts().find(act => act.id === scene.act_id) ?? null;
+    const location = this.locations().find(item => item.id === scene.location_id)
+      ?? this.locations().find(item => item.name.toLowerCase() === scene.location.toLowerCase());
+    this.sceneForm = {
+      setting: scene.setting,
+      location_id: location?.id ?? '',
+      time_of_day: scene.time_of_day,
+      action: '',
+      character: '',
+      dialogue: '',
+      content: scene.content,
+      note: scene.note ?? ''
+    };
+    this.newLocationName = '';
+    this.locationError.set(null);
+    this.sceneError.set(null);
+    this.showSceneModal.set(true);
+  }
 
-    const actScenes = this.getScenesForAct(this.currentActForScene.id);
+  createLocation(): void {
+    const name = this.newLocationName.trim();
+    if (!name || this.isCreatingLocation()) return;
+
+    this.isCreatingLocation.set(true);
+    this.locationError.set(null);
+    this.projectFeatureService.createLocation(this.projectId, { name }).subscribe({
+      next: location => {
+        this.locations.update(current => [...current, location].sort((a, b) => a.name.localeCompare(b.name)));
+        this.sceneForm.location_id = location.id;
+        this.newLocationName = '';
+        this.isCreatingLocation.set(false);
+      },
+      error: error => {
+        this.locationError.set(error.status === 409
+          ? 'Ce lieu existe déjà dans la liste du projet.'
+          : 'Impossible d’ajouter ce lieu. Réessayez.');
+        this.isCreatingLocation.set(false);
+      }
+    });
+  }
+
+  submitScene(): void {
+    const selectedLocation = this.locations().find(location => location.id === this.sceneForm.location_id);
+    const editingScene = this.editingScene();
+
+    let content = this.sceneForm.content;
+    if (!editingScene) {
+      content = '';
+      if (this.sceneForm.action) {
+        content += this.sceneForm.action + '\n\n';
+      }
+      if (this.sceneForm.character && this.sceneForm.dialogue) {
+        content += this.sceneForm.character.toUpperCase() + '\n';
+        content += this.sceneForm.dialogue;
+      }
+    }
+
+    this.isSavingScene.set(true);
+    this.sceneError.set(null);
+
+    if (editingScene) {
+      this.projectFeatureService.updateScene(editingScene.id, {
+        setting: this.sceneForm.setting,
+        location: selectedLocation?.name ?? editingScene.location,
+        location_id: selectedLocation?.id ?? null,
+        time_of_day: this.sceneForm.time_of_day,
+        content: content.trim(),
+        note: this.sceneForm.note.trim() || null
+      }).subscribe({
+        next: updatedScene => {
+          this.scenes.update(current => current.map(scene => scene.id === updatedScene.id ? updatedScene : scene));
+          this.showSceneModal.set(false);
+          this.isSavingScene.set(false);
+        },
+        error: () => {
+          this.sceneError.set('Impossible de modifier la scène. Réessayez.');
+          this.isSavingScene.set(false);
+        }
+      });
+      return;
+    }
+
+    const currentAct = this.currentActForScene;
+    if (!currentAct || !selectedLocation) {
+      this.isSavingScene.set(false);
+      return;
+    }
+
+    const actScenes = this.getScenesForAct(currentAct.id);
     const nextPosition = actScenes.length + 1;
 
-    // Construction du contenu au format Fountain-ish
-    let content = '';
-    if (this.sceneForm.action) {
-      content += this.sceneForm.action + '\n\n';
-    }
-    if (this.sceneForm.character && this.sceneForm.dialogue) {
-      content += this.sceneForm.character.toUpperCase() + '\n';
-      content += this.sceneForm.dialogue;
-    }
-
     this.projectFeatureService.createScene({
-      act_id: this.currentActForScene.id,
+      act_id: currentAct.id,
       project_id: this.projectId,
       position: nextPosition,
       setting: this.sceneForm.setting,
-      location: this.sceneForm.location.toUpperCase(),
+      location: selectedLocation.name,
+      location_id: selectedLocation.id,
       time_of_day: this.sceneForm.time_of_day,
-      content: content.trim()
-    }).subscribe(scene => {
-      this.scenes.update(current => [...current, scene].sort((a, b) => a.position - b.position));
-      this.showSceneModal.set(false);
+      content: content.trim(),
+      note: this.sceneForm.note.trim() || undefined
+    }).subscribe({
+      next: scene => {
+        this.scenes.update(current => [...current, scene].sort((a, b) => a.position - b.position));
+        this.showSceneModal.set(false);
+        this.isSavingScene.set(false);
+      },
+      error: () => {
+        this.sceneError.set('Impossible de créer la scène. Réessayez.');
+        this.isSavingScene.set(false);
+      }
     });
   }
 

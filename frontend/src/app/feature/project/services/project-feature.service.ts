@@ -5,7 +5,8 @@ import {
     BrainstormingNote, CreateBrainstormingNoteInput, 
     CharacterBible, CreateCharacterInput,
     ProjectAct, CreateProjectActInput,
-    Scene, CreateSceneInput
+    ProjectLocation, CreateProjectLocationInput,
+    Scene, CreateSceneInput, UpdateSceneInput
 } from '../models/project-features.model';
 
 @Injectable({
@@ -66,6 +67,15 @@ export class ProjectFeatureService {
         return this.http.delete<void>(`${this.apiUrl}/acts/${id}`);
     }
 
+    // Project Locations
+    getLocations(projectId: string): Observable<ProjectLocation[]> {
+        return this.http.get<ProjectLocation[]>(`${this.apiUrl}/projects/${projectId}/locations`);
+    }
+
+    createLocation(projectId: string, input: CreateProjectLocationInput): Observable<ProjectLocation> {
+        return this.http.post<ProjectLocation>(`${this.apiUrl}/projects/${projectId}/locations`, input);
+    }
+
     // Scenes
     getScenes(projectId: string): Observable<Scene[]> {
         return this.http.get<Scene[]>(`${this.apiUrl}/projects/${projectId}/scenes`);
@@ -75,7 +85,7 @@ export class ProjectFeatureService {
         return this.http.post<Scene>(`${this.apiUrl}/scenes`, input);
     }
 
-    updateScene(id: string, input: Partial<CreateSceneInput>): Observable<Scene> {
+    updateScene(id: string, input: UpdateSceneInput): Observable<Scene> {
         return this.http.patch<Scene>(`${this.apiUrl}/scenes/${id}`, input);
     }
 

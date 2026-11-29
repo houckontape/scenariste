@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AuthStore } from '../../store/auth.store';
 import { RegisterInput } from '../../models/auth.model';
 import { RouterLink } from '@angular/router';
@@ -11,6 +11,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
     standalone: true,
     imports: [RouterLink, TopBarComponent, ReactiveFormsModule],
     templateUrl: './register-page.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './register-page.scss'
 })
 export class RegisterPageComponent {

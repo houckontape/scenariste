@@ -3,7 +3,7 @@
   <div class="p-6 flex flex-col items-center border-b border-cinema-deep-50">
     <div class="relative mb-4">
       @if (currentUser()?.avatar_url) {
-        <img [src]="currentUser()?.avatar_url" alt="Avatar" class="w-20 h-20 rounded-full border-2 border-cinema-accent object-cover shadow-lg">
+        <img [src]="$safeNavigationMigration(currentUser()?.avatar_url)" alt="Avatar" class="w-20 h-20 rounded-full border-2 border-cinema-accent object-cover shadow-lg">
       } @else {
         <div class="w-20 h-20 rounded-full border-2 border-cinema-accent bg-cinema-deep flex items-center justify-center shadow-lg text-cinema-accent">
           <i class="fa-solid fa-pen-fancy text-3xl"></i>

@@ -276,6 +276,28 @@ Certaines routes nécessitent un token JWT passé dans le header `Authorization`
 
 ---
 
+### Routes Lieux / Décors
+
+#### 1. Lister les lieux d'un projet
+- **URL :** `/api/projects/:id/locations`
+- **Méthode :** `GET`
+- **Auth :** Requis (JWT)
+
+#### 2. Créer un lieu
+- **URL :** `/api/projects/:id/locations`
+- **Méthode :** `POST`
+- **Auth :** Requis (JWT; rôle `owner` ou `write` pour créer)
+- **Corps (JSON) :**
+```json
+{
+  "name": "Appartement de Léa",
+  "description": "Un petit appartement lumineux."
+}
+```
+- **Réponse (201 Created) :** Le lieu créé. Le nom doit contenir entre 1 et 255 caractères et être unique dans le projet.
+
+---
+
 ### Routes Scènes
 
 #### 1. Lister les scènes d'un projet
@@ -295,11 +317,13 @@ Certaines routes nécessitent un token JWT passé dans le header `Authorization`
   "position": 1,
   "setting": "INT",
   "location": "SALON",
+  "location_id": "uuid",
   "time_of_day": "DAY",
   "content": "Le texte de la scène",
   "note": "Ma note"
 }
 ```
+`location_id` est facultatif et doit désigner un lieu du même projet que la scène. Dans une requête `PATCH`, envoyez `"location_id": null` pour retirer l'association.
 
 #### 3. Voir / Modifier / Supprimer une scène
 - **URL :** `/api/scenes/:id`

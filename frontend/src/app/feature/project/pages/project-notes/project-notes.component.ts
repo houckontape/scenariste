@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ProjectFeatureService } from '../../services/project-feature.service';
@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './project-notes.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-notes.component.scss'
 })
 export class ProjectNotesComponent implements OnInit {

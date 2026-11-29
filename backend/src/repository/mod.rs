@@ -2,6 +2,7 @@ pub mod brainstorming_repository;
 pub mod character_bible_repository;
 pub mod profile_repository;
 pub mod project_act_repository;
+pub mod project_location_repository;
 pub mod project_member_repository;
 pub mod project_repository;
 pub mod project_synopsis_repository;

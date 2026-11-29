@@ -33,7 +33,7 @@
       <h3 class="text-lg font-semibold text-slate-800">Dernière modif.</h3>
       <p class="text-sm font-medium text-slate-600 mt-2">
         @if (lastModifiedProject()) {
-          {{ lastModifiedProject()?.updated_at | date:'dd/MM/yyyy HH:mm' }}
+          {{ $safeNavigationMigration(lastModifiedProject()?.updated_at) | date:'dd/MM/yyyy HH:mm' }}
         } @else {
           Aucune activité
         }

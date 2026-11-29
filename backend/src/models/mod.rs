@@ -4,6 +4,7 @@ pub mod brainstorming;
 pub mod character_bible;
 pub mod project;
 pub mod project_act;
+pub mod project_location;
 pub mod project_member;
 pub mod project_synopsis;
 pub mod scene;

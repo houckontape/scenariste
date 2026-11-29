@@ -75,6 +75,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .delete(handler::project_act::delete_act),
         )
         .route("/api/projects/:id/scenes", get(handler::scene::list_scenes))
+        .route(
+            "/api/projects/:id/locations",
+            get(handler::project_location::list_locations)
+                .post(handler::project_location::create_location),
+        )
         .route("/api/scenes", post(handler::scene::create_scene))
         .route(
             "/api/scenes/:id",

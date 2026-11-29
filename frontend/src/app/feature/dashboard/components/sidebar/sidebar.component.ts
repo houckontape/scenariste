@@ -1,4 +1,4 @@
-import { Component, inject, signal, effect } from '@angular/core';
+import { Component, inject, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 
 import { AuthStore } from '../../../auth/store/auth.store';
 import { Router, NavigationEnd, RouterModule } from '@angular/router';
@@ -9,6 +9,7 @@ import { filter } from 'rxjs';
   standalone: true,
   imports: [RouterModule],
   templateUrl: './sidebar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sidebar.component.scss'
 })
 export class SidebarComponent {

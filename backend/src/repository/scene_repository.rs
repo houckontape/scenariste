@@ -19,6 +19,7 @@ impl SceneRepository {
                 s.id, s.act_id, s.project_id, s.position, 
                 s.setting as "setting: SceneSetting", 
                 s.location, 
+                s.location_id,
                 s.time_of_day as "time_of_day: SceneTimeOfDay", 
                 s.content, s.note, s.shooting_technique_id, s.created_at, s.updated_at
             FROM scenes s
@@ -47,6 +48,7 @@ impl SceneRepository {
                 s.id, s.act_id, s.project_id, s.position, 
                 s.setting as "setting: SceneSetting", 
                 s.location, 
+                s.location_id,
                 s.time_of_day as "time_of_day: SceneTimeOfDay", 
                 s.content, s.note, s.shooting_technique_id, s.created_at, s.updated_at
             FROM scenes s
@@ -87,12 +89,12 @@ impl SceneRepository {
         let scene = sqlx::query_as!(
             Scene,
             r#"
-            INSERT INTO scenes (act_id, project_id, position, setting, location, time_of_day, content, note, shooting_technique_id)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            INSERT INTO scenes (act_id, project_id, position, setting, location, location_id, time_of_day, content, note, shooting_technique_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             RETURNING 
                 id, act_id, project_id, position, 
                 setting as "setting: SceneSetting", 
-                location, 
+                location, location_id,
                 time_of_day as "time_of_day: SceneTimeOfDay", 
                 content, note, shooting_technique_id, created_at, updated_at
             "#,
@@ -101,6 +103,7 @@ impl SceneRepository {
             input.position,
             input.setting as SceneSetting,
             input.location,
+            input.location_id,
             input.time_of_day as SceneTimeOfDay,
             input.content.unwrap_or_default(),
             input.note,
@@ -120,6 +123,7 @@ impl SceneRepository {
     ) -> Result<Scene, sqlx::Error> {
         let update_note = input.note;
         let update_shooting_technique_id = input.shooting_technique_id;
+        let update_location_id = input.location_id;
 
         let scene = sqlx::query_as!(
             Scene,
@@ -130,19 +134,20 @@ impl SceneRepository {
                 position = COALESCE($2, position),
                 setting = COALESCE($3, setting),
                 location = COALESCE($4, location),
-                time_of_day = COALESCE($5, time_of_day),
-                content = COALESCE($6, content),
-                note = CASE WHEN $7 THEN $8 ELSE note END,
-                shooting_technique_id = CASE WHEN $9 THEN $10 ELSE shooting_technique_id END,
+                location_id = CASE WHEN $5 THEN $6 ELSE location_id END,
+                time_of_day = COALESCE($7, time_of_day),
+                content = COALESCE($8, content),
+                note = CASE WHEN $9 THEN $10 ELSE note END,
+                shooting_technique_id = CASE WHEN $11 THEN $12 ELSE shooting_technique_id END,
                 updated_at = NOW()
-            WHERE id = $11 AND project_id IN (
+            WHERE id = $13 AND project_id IN (
                 SELECT project_id FROM project_members 
-                WHERE user_id = $12 AND role IN ('owner', 'write')
+                WHERE user_id = $14 AND role IN ('owner', 'write')
             )
             RETURNING 
                 id, act_id, project_id, position, 
                 setting as "setting: SceneSetting", 
-                location, 
+                location, location_id,
                 time_of_day as "time_of_day: SceneTimeOfDay", 
                 content, note, shooting_technique_id, created_at, updated_at
             "#,
@@ -150,6 +155,8 @@ impl SceneRepository {
             input.position,
             input.setting as Option<SceneSetting>,
             input.location,
+            update_location_id.is_some(),
+            update_location_id.flatten(),
             input.time_of_day as Option<SceneTimeOfDay>,
             input.content,
             update_note.is_some(),

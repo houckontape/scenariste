@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../../feature/auth/store/auth.store';
 
@@ -7,6 +7,7 @@ import { AuthStore } from '../../../feature/auth/store/auth.store';
   standalone: true,
   imports: [RouterLink],
   templateUrl: './top-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './top-bar.component.scss'
 })
 export class TopBarComponent {

@@ -57,6 +57,20 @@ export interface CreateProjectActInput {
 export type SceneSetting = 'INT' | 'EXT' | 'INT_EXT';
 export type SceneTimeOfDay = 'DAY' | 'NIGHT' | 'MORNING' | 'EVENING' | 'DAWN' | 'DUSK';
 
+export interface ProjectLocation {
+    id: string;
+    project_id: string;
+    name: string;
+    description?: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface CreateProjectLocationInput {
+    name: string;
+    description?: string;
+}
+
 export interface Scene {
     id: string;
     act_id: string;
@@ -64,9 +78,10 @@ export interface Scene {
     position: number;
     setting: SceneSetting;
     location: string;
+    location_id?: string | null;
     time_of_day: SceneTimeOfDay;
     content: string;
-    note?: string;
+    note?: string | null;
     created_at: string;
     updated_at: string;
 }
@@ -77,7 +92,17 @@ export interface CreateSceneInput {
     position: number;
     setting: SceneSetting;
     location: string;
+    location_id?: string | null;
     time_of_day: SceneTimeOfDay;
     content?: string;
     note?: string;
+}
+
+export interface UpdateSceneInput {
+    setting?: SceneSetting;
+    location?: string;
+    location_id?: string | null;
+    time_of_day?: SceneTimeOfDay;
+    content?: string;
+    note?: string | null;
 }
